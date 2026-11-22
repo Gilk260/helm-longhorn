@@ -1,0 +1,35 @@
+suite: longhorn ingress
+templates:
+  - templates/ingressroute.yaml
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: routes the host to longhorn-frontend
+    set:
+      ingress.enabled: true
+      ingress.host: longhorn.prod.example.com
+    asserts:
+      - equal:
+          path: spec.routes[0].match
+          value: Host(`longhorn.prod.example.com`)
+      - equal:
+          path: spec.routes[0].services[0].name
+          value: longhorn-frontend
+
+  - it: uses the release namespace (no hardcoded namespace)
+    set:
+      ingress.enabled: true
+      ingress.host: longhorn.prod.example.com
+    asserts:
+      - notExists:
+          path: metadata.namespace
+
+  - it: fails when enabled without a host
+    set:
+      ingress.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: ingress.host is required
