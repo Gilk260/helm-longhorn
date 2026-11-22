@@ -1,0 +1,50 @@
+# longhorn
+
+![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+
+Longhorn distributed storage plus a Traefik IngressRoute for its UI
+
+**Homepage:** <https://github.com/Gilk260/helm-longhorn>
+
+## Usage
+
+Consumed from git by tag (no Helm repository). Argo CD source:
+
+```yaml
+repoURL: https://github.com/Gilk260/helm-longhorn
+path: .
+targetRevision: v0.1.0
+```
+
+Longhorn values go under `longhorn:`.
+
+## Bumping Longhorn
+
+Change the dependency version in `Chart.yaml`, run `helm dependency update .`, commit `Chart.lock`,
+bump the chart `version`, and tag `v<version>` after merge. Read the Longhorn upgrade notes first:
+Longhorn only supports upgrading one minor version at a time.
+
+## Maintainers
+
+| Name | Email | Url |
+| ---- | ------ | --- |
+| Gilk | <Gilk260@gmail.com> |  |
+
+## Requirements
+
+| Repository | Name | Version |
+|------------|------|---------|
+| https://charts.longhorn.io | longhorn | 1.7.3 |
+
+## Values
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| ingress.enabled | bool | `false` | Create a Traefik IngressRoute for the Longhorn UI. |
+| ingress.host | string | `""` | Hostname of the Longhorn UI (required when enabled). |
+| ingress.servicePort | int | `80` | Port of the longhorn-frontend Service. |
+| longhorn | object | `{}` | Values passed to the longhorn dependency. See the upstream chart. |
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

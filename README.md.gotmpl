@@ -1,0 +1,37 @@
+{{ template "chart.header" . }}
+
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+## Usage
+
+Consumed from git by tag (no Helm repository). Argo CD source:
+
+```yaml
+repoURL: https://github.com/Gilk260/helm-longhorn
+path: .
+targetRevision: v{{ template "chart.version" . }}
+```
+
+Longhorn values go under `longhorn:`.
+
+## Bumping Longhorn
+
+Change the dependency version in `Chart.yaml`, run `helm dependency update .`, commit `Chart.lock`,
+bump the chart `version`, and tag `v<version>` after merge. Read the Longhorn upgrade notes first:
+Longhorn only supports upgrading one minor version at a time.
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+{{ template "chart.valuesSection" . }}
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
