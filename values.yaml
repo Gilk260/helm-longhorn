@@ -1,0 +1,10 @@
+ingress:
+  # -- Create a Traefik IngressRoute for the Longhorn UI.
+  enabled: false
+  # -- Hostname of the Longhorn UI (required when enabled).
+  host: ""
+  # -- Port of the longhorn-frontend Service.
+  servicePort: 80
+
+# -- Values passed to the longhorn dependency. See the upstream chart.
+longhorn: {}

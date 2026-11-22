@@ -1,0 +1,20 @@
+apiVersion: v2
+name: longhorn
+description: Longhorn distributed storage plus a Traefik IngressRoute for its UI
+type: application
+version: 0.1.0
+
+home: https://github.com/Gilk260/helm-longhorn
+
+maintainers:
+  - name: Gilk
+    email: Gilk260@gmail.com
+
+keywords:
+  - longhorn
+  - storage
+
+dependencies:
+  - name: longhorn
+    version: "1.7.3"
+    repository: https://charts.longhorn.io
