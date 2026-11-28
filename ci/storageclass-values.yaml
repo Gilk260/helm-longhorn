@@ -1,0 +1,5 @@
+extraStorageClasses:
+  - name: longhorn-hdd
+    parameters:
+      numberOfReplicas: 1
+      diskSelector: hdd
