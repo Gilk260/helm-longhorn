@@ -3,6 +3,9 @@ ingress:
   enabled: false
   # -- Hostname of the Longhorn UI (required when enabled).
   host: ""
+  # -- Traefik ingress class, set as `spec.ingressClassName`: Traefik serves only the routes
+  # of its own class. Empty omits the field.
+  className: traefik-internal
   # -- Port of the longhorn-frontend Service.
   servicePort: 80
 

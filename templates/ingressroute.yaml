@@ -4,6 +4,9 @@ kind: IngressRoute
 metadata:
   name: longhorn
 spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
   entryPoints:
     - websecure
   routes:

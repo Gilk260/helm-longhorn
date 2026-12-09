@@ -33,3 +33,31 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: ingress.host is required
+
+  - it: sets the traefik-internal ingress class by default
+    set:
+      ingress.enabled: true
+      ingress.host: longhorn.prod.example.com
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: traefik-internal
+
+  - it: uses the configured ingress class
+    set:
+      ingress.enabled: true
+      ingress.host: longhorn.prod.example.com
+      ingress.className: traefik-external
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: traefik-external
+
+  - it: omits the ingress class when className is empty
+    set:
+      ingress.enabled: true
+      ingress.host: longhorn.prod.example.com
+      ingress.className: ""
+    asserts:
+      - notExists:
+          path: spec.ingressClassName
