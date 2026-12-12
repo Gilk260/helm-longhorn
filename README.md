@@ -1,6 +1,6 @@
 # longhorn
 
-![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Longhorn distributed storage plus a Traefik IngressRoute for its UI
 
@@ -13,7 +13,7 @@ Consumed from git by tag (no Helm repository). Argo CD source:
 ```yaml
 repoURL: https://github.com/Gilk260/helm-longhorn
 path: .
-targetRevision: v0.2.0
+targetRevision: v0.3.0
 ```
 
 Longhorn values go under `longhorn:`.
@@ -45,6 +45,8 @@ Longhorn only supports upgrading one minor version at a time.
 | ingress.host | string | `""` | Hostname of the Longhorn UI (required when enabled). |
 | ingress.servicePort | int | `80` | Port of the longhorn-frontend Service. |
 | longhorn | object | `{}` | Values passed to the longhorn dependency. See the upstream chart. |
+| namespaces | object | `{}` | Namespaces for shared volumes, keyed by name. Keys: `labels`, `annotations`. Argo CD never deletes nor prunes them (`argocd.argoproj.io/sync-options: Delete=false,Prune=false`, overridable through `annotations`). Example: `{media: {}}` |
+| sharedVolumes | object | `{}` | Volumes shared between apps, keyed by claim name: apps mount them by `claimName`. Keys: `namespace` (required), `size` (required), `storageClassName` (cluster default when unset), `accessModes` ([ReadWriteOnce]), `labels`, `annotations`. Argo CD never deletes nor prunes them, as for `namespaces`. A null entry renders nothing. Example: `{media-data: {namespace: media, storageClassName: longhorn-hdd, size: 500Gi}}` |
 
 ## License
 
