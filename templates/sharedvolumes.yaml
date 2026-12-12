@@ -1,0 +1,25 @@
+{{- range $name, $vol := .Values.sharedVolumes }}
+{{- if not (kindIs "invalid" $vol) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  namespace: {{ required (printf "sharedVolumes %s: namespace is required" $name) $vol.namespace }}
+  {{- with $vol.labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "longhorn.sharedAnnotations" $vol.annotations | nindent 4 }}
+spec:
+  {{- with $vol.storageClassName }}
+  storageClassName: {{ . }}
+  {{- end }}
+  accessModes:
+    {{- toYaml ($vol.accessModes | default (list "ReadWriteOnce")) | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ required (printf "sharedVolumes %s: size is required" $name) $vol.size }}
+{{- end }}
+{{- end }}

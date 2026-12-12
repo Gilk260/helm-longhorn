@@ -1,16 +1,20 @@
-ingress:
-  # -- Create a Traefik IngressRoute for the Longhorn UI.
-  enabled: false
-  # -- Hostname of the Longhorn UI (required when enabled).
-  host: ""
-  # -- Port of the longhorn-frontend Service.
-  servicePort: 80
-
 # -- Extra Longhorn StorageClasses, next to the default `longhorn` class of the dependency.
 # Keys: `name`, `parameters` (Longhorn StorageClass parameters, `numberOfReplicas` required),
 # `reclaimPolicy` (Delete), `volumeBindingMode` (Immediate), `allowVolumeExpansion` (true).
 # Example: `[{name: longhorn-hdd, parameters: {numberOfReplicas: 1, diskSelector: hdd}}]`
 extraStorageClasses: []
+
+# -- Namespaces for shared volumes, keyed by name. Keys: `labels`, `annotations`.
+# Argo CD never deletes nor prunes them (`argocd.argoproj.io/sync-options: Delete=false,Prune=false`,
+# overridable through `annotations`). Example: `{media: {}}`
+namespaces: {}
+
+# -- Volumes shared between apps, keyed by claim name: apps mount them by `claimName`.
+# Keys: `namespace` (required), `size` (required), `storageClassName` (cluster default when unset),
+# `accessModes` ([ReadWriteOnce]), `labels`, `annotations`. Argo CD never deletes nor prunes them,
+# as for `namespaces`. A null entry renders nothing.
+# Example: `{media-data: {namespace: media, storageClassName: longhorn-hdd, size: 500Gi}}`
+sharedVolumes: {}
 
 # -- Values passed to the longhorn dependency. See the upstream chart.
 longhorn: {}

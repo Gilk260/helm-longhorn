@@ -1,0 +1,150 @@
+suite: shared volumes
+templates:
+  - templates/sharedvolumes.yaml
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders a claim per key in its namespace
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+          storageClassName: longhorn-hdd
+          size: 500Gi
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: PersistentVolumeClaim
+      - equal:
+          path: metadata.name
+          value: media-data
+      - equal:
+          path: metadata.namespace
+          value: media
+      - equal:
+          path: spec
+          value:
+            storageClassName: longhorn-hdd
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 500Gi
+
+  - it: keeps the claim when the entry or the app is removed
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+          size: 500Gi
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-options"]
+          value: Delete=false,Prune=false
+
+  - it: leaves the class to the cluster default when unset
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+          size: 500Gi
+    asserts:
+      - notExists:
+          path: spec.storageClassName
+
+  - it: takes access modes, labels and annotations, user annotations win
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+          size: 1Ti
+          accessModes: [ReadWriteMany]
+          labels:
+            app.kubernetes.io/part-of: media
+          annotations:
+            example.com/backup: daily
+            argocd.argoproj.io/sync-options: Prune=false
+    asserts:
+      - equal:
+          path: spec.accessModes
+          value: [ReadWriteMany]
+      - equal:
+          path: metadata.labels["app.kubernetes.io/part-of"]
+          value: media
+      - equal:
+          path: metadata.annotations
+          value:
+            example.com/backup: daily
+            argocd.argoproj.io/sync-options: Prune=false
+
+  - it: skips an entry set to null
+    set:
+      sharedVolumes:
+        media-data: null
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: fails without a namespace
+    set:
+      sharedVolumes:
+        media-data:
+          size: 500Gi
+    asserts:
+      - failedTemplate:
+          errorPattern: "/sharedVolumes/media-data.*missing property 'namespace'"
+
+  - it: fails without a size
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+    asserts:
+      - failedTemplate:
+          errorPattern: "/sharedVolumes/media-data.*missing property 'size'"
+
+  - it: rejects a size that is not a quantity
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+          size: 500GB
+    asserts:
+      - failedTemplate:
+          errorPattern: "/sharedVolumes/media-data/size"
+
+  - it: rejects an unknown access mode
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+          size: 500Gi
+          accessModes: [ReadWriteAll]
+    asserts:
+      - failedTemplate:
+          errorPattern: "/sharedVolumes/media-data/accessModes"
+
+  - it: rejects an unknown key
+    set:
+      sharedVolumes:
+        media-data:
+          namespace: media
+          size: 500Gi
+          storageClass: longhorn-hdd
+    asserts:
+      - failedTemplate:
+          errorPattern: "storageClass"
+
+  - it: rejects a claim name that is not a DNS name
+    set:
+      sharedVolumes:
+        Media_Data:
+          namespace: media
+          size: 500Gi
+    asserts:
+      - failedTemplate:
+          errorPattern: "Media_Data"

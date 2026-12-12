@@ -20,6 +20,18 @@ targetRevision: v{{ template "chart.version" . }}
 
 Longhorn values go under `longhorn:`.
 
+## Upgrading
+
+### To 0.3.0 (breaking)
+
+The chart no longer creates the Traefik IngressRoute of the Longhorn UI: the route comes from
+helm-common, next to the other apps. Remove every `ingress` value (`ingress.enabled`,
+`ingress.host`, `ingress.servicePort`) before upgrading: the values schema rejects unknown keys,
+so a leftover `ingress` fails the render. Set up the helm-common route in the same change, or
+the UI is unreachable until it lands.
+
+0.3.0 also adds `namespaces` and `sharedVolumes`, for the volumes shared between apps.
+
 ## Bumping Longhorn
 
 Change the dependency version in `Chart.yaml`, run `helm dependency update .`, commit `Chart.lock`,

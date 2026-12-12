@@ -1,0 +1,15 @@
+{{- range $name, $ns := .Values.namespaces }}
+{{- if not (kindIs "invalid" $ns) }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $name }}
+  {{- with $ns.labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "longhorn.sharedAnnotations" $ns.annotations | nindent 4 }}
+{{- end }}
+{{- end }}

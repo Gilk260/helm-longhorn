@@ -1,0 +1,7 @@
+namespaces:
+  media: {}
+sharedVolumes:
+  media-data:
+    namespace: media
+    storageClassName: longhorn-hdd
+    size: 500Gi

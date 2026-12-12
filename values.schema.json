@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "dnsLabel": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+      "maxLength": 63
+    },
+    "dnsSubdomain": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+      "maxLength": 253
+    },
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "properties": {
+    "global": { "type": "object" },
+    "extraStorageClasses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/definitions/dnsSubdomain" },
+          "parameters": { "type": "object" },
+          "reclaimPolicy": { "enum": ["Delete", "Retain"] },
+          "volumeBindingMode": { "enum": ["Immediate", "WaitForFirstConsumer"] },
+          "allowVolumeExpansion": { "type": "boolean" }
+        }
+      }
+    },
+    "namespaces": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/dnsLabel" },
+      "additionalProperties": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "properties": {
+          "labels": { "$ref": "#/definitions/stringMap" },
+          "annotations": { "$ref": "#/definitions/stringMap" }
+        }
+      }
+    },
+    "sharedVolumes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/dnsSubdomain" },
+      "additionalProperties": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["namespace", "size"],
+        "properties": {
+          "namespace": { "$ref": "#/definitions/dnsLabel" },
+          "size": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$"
+          },
+          "storageClassName": { "$ref": "#/definitions/dnsSubdomain" },
+          "accessModes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["ReadWriteOnce", "ReadOnlyMany", "ReadWriteMany", "ReadWriteOncePod"] }
+          },
+          "labels": { "$ref": "#/definitions/stringMap" },
+          "annotations": { "$ref": "#/definitions/stringMap" }
+        }
+      }
+    },
+    "longhorn": {
+      "type": "object",
+      "description": "Values of the longhorn dependency, validated by the upstream chart."
+    }
+  }
+}
