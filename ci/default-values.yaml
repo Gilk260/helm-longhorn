@@ -1,3 +1,8 @@
-ingress:
-  enabled: true
-  host: longhorn.example.com
+# Entry defaults: a claim on the cluster default class with the default access modes.
+# CI lints the chart's own rendered templates, so this file must render at least one.
+namespaces:
+  scratch: {}
+sharedVolumes:
+  scratch-data:
+    namespace: scratch
+    size: 1Gi

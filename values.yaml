@@ -1,11 +1,3 @@
-ingress:
-  # -- Create a Traefik IngressRoute for the Longhorn UI.
-  enabled: false
-  # -- Hostname of the Longhorn UI (required when enabled).
-  host: ""
-  # -- Port of the longhorn-frontend Service.
-  servicePort: 80
-
 # -- Extra Longhorn StorageClasses, next to the default `longhorn` class of the dependency.
 # Keys: `name`, `parameters` (Longhorn StorageClass parameters, `numberOfReplicas` required),
 # `reclaimPolicy` (Delete), `volumeBindingMode` (Immediate), `allowVolumeExpansion` (true).
