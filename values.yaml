@@ -12,5 +12,17 @@ ingress:
 # Example: `[{name: longhorn-hdd, parameters: {numberOfReplicas: 1, diskSelector: hdd}}]`
 extraStorageClasses: []
 
+# -- Namespaces for shared volumes, keyed by name. Keys: `labels`, `annotations`.
+# Argo CD never deletes nor prunes them (`argocd.argoproj.io/sync-options: Delete=false,Prune=false`,
+# overridable through `annotations`). Example: `{media: {}}`
+namespaces: {}
+
+# -- Volumes shared between apps, keyed by claim name: apps mount them by `claimName`.
+# Keys: `namespace` (required), `size` (required), `storageClassName` (cluster default when unset),
+# `accessModes` ([ReadWriteOnce]), `labels`, `annotations`. Argo CD never deletes nor prunes them,
+# as for `namespaces`. A null entry renders nothing.
+# Example: `{media-data: {namespace: media, storageClassName: longhorn-hdd, size: 500Gi}}`
+sharedVolumes: {}
+
 # -- Values passed to the longhorn dependency. See the upstream chart.
 longhorn: {}

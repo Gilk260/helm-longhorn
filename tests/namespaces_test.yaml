@@ -1,0 +1,71 @@
+suite: shared namespaces
+templates:
+  - templates/namespaces.yaml
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders one namespace per key
+    set:
+      namespaces:
+        media: {}
+        books: {}
+    asserts:
+      - hasDocuments:
+          count: 2
+      - isKind:
+          of: Namespace
+      - equal:
+          path: metadata.name
+          value: books
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: media
+        documentIndex: 1
+
+  - it: keeps the namespace when the entry or the app is removed
+    set:
+      namespaces:
+        media: {}
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-options"]
+          value: Delete=false,Prune=false
+
+  - it: adds labels and annotations, user annotations win
+    set:
+      namespaces:
+        media:
+          labels:
+            pod-security.kubernetes.io/enforce: restricted
+          annotations:
+            example.com/owner: media
+            argocd.argoproj.io/sync-options: Delete=false
+    asserts:
+      - equal:
+          path: metadata.labels["pod-security.kubernetes.io/enforce"]
+          value: restricted
+      - equal:
+          path: metadata.annotations
+          value:
+            example.com/owner: media
+            argocd.argoproj.io/sync-options: Delete=false
+
+  - it: skips an entry set to null
+    set:
+      namespaces:
+        media: null
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: rejects a namespace name that is not a DNS label
+    set:
+      namespaces:
+        media.data: {}
+    asserts:
+      - failedTemplate:
+          errorPattern: "media.data"
